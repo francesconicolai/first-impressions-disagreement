@@ -1,13 +1,6 @@
 """v5_iab_risk_variants.py -- inputs for Internet Appendix tab:rb_universe
 (Panel C), used by replication/R/v5_iab_rb_universe.R.
 
-Port (2026-09-25, V_Revision_5 replication sync) of
-Paper/V_Revision_5/revision_notes/20260923_risk_model/build_risk_variants.py;
-only the input root (MF_DATA_ROOT), the output folder (derived/v5_iab_rbu) and the
-source of the completed fund-manager rows (built here from the manager panel
-instead of read from a revision-folder cache) differ.
-Original description follows.
-
 Risk-model variants for the inversion.
 
 (a) Rolling windows of 36 and 120 months (baseline 60) for the FF4 betas,
@@ -86,7 +79,7 @@ def invert(betas, cov):
     return sum(x[BC[i]] * x[f"s{i}"] for i in range(4)) + x["ivar"] * (x["w"] - x["mktwt"]), x
 
 out = A[["fundno", "yq", "permno"]].copy()
-# 2026-09-25: skipped when its output exists (restartable)
+# skipped when its output exists (restartable)
 for W in ((36, 120) if not os.path.exists(OUT + "/alpha_window_A.parquet") else ()):  # W=60 reproduction verified in the first run (max abs error 0)
     bt, cv = f01(W); a, x = invert(bt, cv)
     assert (x[["fundno", "yq", "permno"]].to_numpy() == out[["fundno", "yq", "permno"]].to_numpy()).all()
@@ -118,7 +111,7 @@ def window_stats(q):
     q = q.copy(); q["a1"] = q["a"] - 1
     def lookup(month_col, side):
         t = q[["permno", month_col]].rename(columns={month_col: "ym"}).copy(); t["o"] = np.arange(len(t))
-        # 2026-09-25: int64 keys on both sides (merge_asof rejects int32/int64 pairs)
+        # int64 keys on both sides (merge_asof rejects int32/int64 pairs)
         t = t.astype({"permno": "int64", "ym": "int64"}); ii = idx.astype({"permno": "int64", "ym": "int64"})
         t = t.sort_values("ym"); ii = ii.sort_values("ym")
         mm = pd.merge_asof(t, ii, on="ym", by="permno", direction="backward").sort_values("o")

@@ -5,7 +5,7 @@ actuals-and-link screen as h02_earnings_surprise: actu_epsus announcement dates,
 ibcrsphist link with score <= 2), stream the CRSP daily file for the window
 [announcement - 45 calendar days, announcement + 60 calendar days]. The window
 covers thirty trading days of pre-announcement baseline and thirty-five of
-post-announcement drift for the announcement-volume analysis (10_announcements.R).
+post-announcement drift for the announcement-volume analysis (v5_main_announcements.R).
 
 The join runs on the WRDS server over an unnested (permno, anndats) array, so
 only the window days ever leave the server (read-only; no temp table).

@@ -27,7 +27,7 @@ $env:WRDS_STORE   = "D:\WRDS"
 1. **Download raw WRDS tables** (requires WRDS subscription and `~/.pgpass`; see [build/README.md](build/README.md)): run the scripts in `build/download/` and place the Morningstar Direct export at `$MF_DATA_ROOT/morningstar/morningstar_funds.parquet`.
 2. **Build analysis panels (Python):**
    ```bash
-   python build/run_build.py          # builds all 21 core panels (skips existing)
+   python build/run_build.py          # builds all 20 offline core panels (skips existing)
    python build/verify_build.py       # checks row counts and summary stats against build/DATA_MANIFEST.md
    ```
 3. **Generate all tables and figures (R + C++):**

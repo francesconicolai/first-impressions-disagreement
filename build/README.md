@@ -64,6 +64,7 @@ Because WRDS requires interactive Duo two-factor authentication, downloads are n
 | `download/08_tr_s12.py` | Thomson-Reuters / LSEG s12 mutual-fund holdings |
 | `download/99_verify.py` | Row-count and integrity checks on downloaded files |
 | `x_crspmf_monthdated_pull_2015_2024.py` | Server-aggregated CRSP MF holdings report months and entries (2015--2024) |
+| `p03_daily_announcement_windows.py` | Daily CRSP turnover windows (`[-45, +60]` calendar days around IBES announcements) -> `build/daily_ann_windows_long.parquet` |
 
 ### Step 2: Panel Construction (`run_build.py`)
 
@@ -71,7 +72,7 @@ Run the master build driver from `replication/build/`:
 
 ```bash
 python run_build.py --dry-run      # inspect stages without running
-python run_build.py                # build all 21 core panels (skips existing)
+python run_build.py                # build all 20 offline core panels (skips existing)
 python run_build.py --all          # include month-dated and robustness variant panels
 python run_build.py --force        # rebuild from scratch
 ```
@@ -94,11 +95,10 @@ python run_build.py --force        # rebuild from scratch
 | Core 14 | `m03_manager_fund_quarter.py` | `manager/manager_fund_quarter.parquet` | Named manager-fund-quarter panel (team labels dropped; `mflink2` `fdate` padded +/- 4 quarters) |
 | Core 15 | `p01_stock_turnover.py` | `build/stock_turnover.parquet` | Quarterly share turnover (with Gao-Ritter NASDAQ deflator) and dollar volume |
 | Core 16 | `p02_stock_rvol.py` | `build/stock_rvol.parquet` | Trailing and forward 12-month realized volatility (min 8 monthly returns) |
-| Core 17 | `p03_daily_announcement_windows.py` | `build/daily_ann_windows_long.parquet` | Daily CRSP turnover panel (`[-30, +35]` days around IBES earnings announcements) |
-| Core 18 | `xb_compustat_panel.py` | `build/comp_chars.parquet` | Book equity and book debt (CCM link, 6-month reporting lag) |
-| Core 19 | `xb_ibes_coverage.py` | `build/ibes_coverage.parquet` | Number of analysts covering each stock-quarter |
-| Core 20 | `xb_short_interest.py` | `build/short_interest.parquet` | Short-interest ratio (`sec_shortint` scaled by CRSP `shrout`, from 2006) |
-| Core 21 | `xb_liquidity.py` | `build/liquidity.parquet` | Quarterly Amihud illiquidity (`illiq`), log dollar volume, return dispersion, and turnover from CRSP `msf` |
+| Core 17 | `xb_compustat_panel.py` | `build/comp_chars.parquet` | Book equity and book debt (CCM link, 6-month reporting lag) |
+| Core 18 | `xb_ibes_coverage.py` | `build/ibes_coverage.parquet` | Number of analysts covering each stock-quarter |
+| Core 19 | `xb_short_interest.py` | `build/short_interest.parquet` | Short-interest ratio (`sec_shortint` scaled by CRSP `shrout`, from 2006) |
+| Core 20 | `xb_liquidity.py` | `build/liquidity.parquet` | Quarterly Amihud illiquidity (`illiq`), log dollar volume, return dispersion, and turnover from CRSP `msf` |
 | Month-dated | `x_crspmf_monthdated.py` | `build/crspmf_report_months.parquet`, `crspmf_pair_entries.parquet`, `crsp_monthly_logret.parquet`, `sp500_list.parquet` | Month-dated fund entries (2009--2024), monthly CRSP log returns, and S&P 500 list |
 | Variants | `rb_belief_variants.py`, `v5_iab_benchmark_alpha.py`, `v5_iab_risk_variants.py` | `derived/v5_iab/*` | Alternative factor models (CAPM to 6-factor), own-history risk, and prospectus/category benchmarks (`tab:rb_belief`, `tab:rb_universe`) |
 

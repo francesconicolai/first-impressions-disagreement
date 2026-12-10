@@ -1,11 +1,6 @@
 """v5_iab_benchmark_alpha.py -- inputs for Internet Appendix tab:rb_universe
 (Panels A-B), used by replication/R/v5_iab_rb_universe.R.
 
-Port (2026-09-25, V_Revision_5 replication sync) of
-Paper/V_Revision_5/revision_notes/20260923_benchmark_lookback/build_benchmark_alpha.py;
-only the input root (MF_DATA_ROOT) and the output folder (derived/v5_iab_rbu) differ.
-Original description follows.
-
 Fund-specific benchmark inversion and zero-position lookback inputs.
 
 1. Each Thomson fund is assigned the US-equity index named as the primary
@@ -136,7 +131,7 @@ A = pd.read_parquet(B + "/alpha_panel_A.parquet", columns=cols)
 A["fundno"] = A["fundno"].astype("int64")
 A = A.merge(fb[["fundno", "code"]], on="fundno", how="left"); A["code"] = A["code"].fillna("MKT")
 print("alpha_panel_A rows:", len(A), "| share of rows with a non-market benchmark:", round((A["code"] != "MKT").mean(), 3))
-# 2026-09-25: stages 3 and 4 are skipped when their output exists (restartable)
+# stages 3 and 4 are skipped when their output exists (restartable)
 if not os.path.exists(OUT + "/alpha_bench_A.parquet"):
     outs, maxerr = [], 0.0
     for yq, g in A.groupby("yq", sort=True):
@@ -200,7 +195,7 @@ if not os.path.exists(OUT + "/zero_gap_A.parquet"):
 held = A.loc[A["held"], ["fundno", "yq", "permno"]]
 nh = A[["fundno", "yq", "n_holdings"]].drop_duplicates()
 cal = A[["fundno", "yq"]].drop_duplicates()
-# 2026-09-25: the union of the shifted copies is restricted to fund reports at t
+# the union of the shifted copies is restricted to fund reports at t
 # copy by copy and de-duplicated incrementally (the same row set as concatenating
 # all nine copies, de-duplicating, then merging with the calendar, in less memory)
 ext = None

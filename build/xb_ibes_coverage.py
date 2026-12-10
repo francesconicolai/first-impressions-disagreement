@@ -1,6 +1,5 @@
-"""Analyst coverage (number of FY1 EPS estimates) per stock-quarter, for the
-information-quality horse race (Xiouros-Zapatero defense). Same IBES->permno
-linking as h01_ibes_signals. Output: build/ibes_coverage.parquet (permno, yq, numest).
+"""Analyst coverage (number of FY1 EPS estimates) per stock-quarter. Same
+IBES->permno linking as h01_ibes_signals. Output: build/ibes_coverage.parquet (permno, yq, numest).
 Francesco Nicolai & Simona Risteska
 """
 import pandas as pd

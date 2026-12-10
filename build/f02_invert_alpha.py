@@ -1,4 +1,4 @@
-"""Storage convention (2026-09-18): alpha columns are monthly gamma=1 indexes.
+"""Storage convention: alpha columns are monthly gamma=1 indexes.
 Published raw perceived alphas apply the shared calibration in R/00_alpha_calibration.R
 once, separately from annualization. Standardized calculations use these indexes
 and are invariant to the common calibration. Diagnostic moments below describe

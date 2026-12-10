@@ -51,10 +51,9 @@ STAGES = [
     ("m01_xwalk_morningstar.py",      ["manager/xwalk_ms_crsp.parquet"], "core"),
     ("m02_manager_careers.py",        ["manager/manager_spells.parquet", "manager/manager_careers.parquet"], "core"),
     ("m03_manager_fund_quarter.py",   ["manager/manager_fund_quarter.parquet"], "core"),
-    # 6. Market outcomes and stock characteristics
+    # 6. Market outcomes and stock characteristics (p03_daily_announcement_windows.py queries WRDS directly; run manually)
     ("p01_stock_turnover.py",         ["build/stock_turnover.parquet"], "core"),
     ("p02_stock_rvol.py",             ["build/stock_rvol.parquet"], "core"),
-    ("p03_daily_announcement_windows.py", ["build/daily_ann_windows_long.parquet"], "core"),
     ("xb_compustat_panel.py",         ["build/comp_chars.parquet"], "core"),
     ("xb_ibes_coverage.py",           ["build/ibes_coverage.parquet"], "core"),
     ("xb_short_interest.py",          ["build/short_interest.parquet"], "core"),
