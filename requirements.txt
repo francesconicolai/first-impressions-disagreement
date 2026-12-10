@@ -1,0 +1,6 @@
+# Python build layer (tested versions; see VERSIONS.md)
+pandas>=2.2
+numpy>=2.0
+pyarrow>=17
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
