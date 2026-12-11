@@ -17,7 +17,7 @@
 #   FIGURE fa_primacy_persistence.pdf: the loading by years since first purchase,
 #     from a natural-spline interaction and from discrete horizon bins.
 #  IAC_PLACEBO_DRAWS (default 10000) sets the number of placebo draws; 1 runs only
-#  the tabulated draw. Draws are written to output/primacy_placebo_draws.csv.
+#  the tabulated draw.
 #
 #  Francesco Nicolai & Simona Risteska
 # =============================================================================
@@ -91,7 +91,6 @@ if (NPLAC > 1L) {
   for (s in 2:NPLAC) { plac_b[s] <- kfit(draw_dates(s))["b"]
     if (s %% 100L == 0L) { cat(sprintf("placebo draw %d/%d\n", s, NPLAC)); flush.console() } }
 }
-fwrite(data.table(draw = seq_along(plac_b), b = plac_b), file.path(PKG_ROOT, "output", "primacy_placebo_draws.csv"))
 cat(sprintf("baseline %+.4f | continuous %+.4f (%.1f%% of rows) | placebo draw 1 %+.5f (t %.2f) N=%s\n",
     b0, coef(mcont)["z_first4"], 100 * mean(ap4$cont4 == TRUE, na.rm = TRUE), plac_b[1], tval(mplac1, "z_first4"), big(mplac1$nobs)))
 if (NPLAC > 1L) cat(sprintf("placebo over %d draws: mean %+.5f sd %.5f max %+.5f | draws at or above the baseline %d | one-sided p = %.4f\n",
@@ -136,7 +135,6 @@ figb <- rbindlist(lapply(1:(length(BK) - 1), function(k) {
 figb <- merge(figb, midb[, .(k = as.integer(sub("h", "", hb)), midy)], by = "k")
 figb[, `:=`(lo = b - 1.96 * se, hi = b + 1.96 * se)]
 figb <- figb[midy <= 15]
-fwrite(figp, file.path(FIG_DIR, "fa_primacy_persistence_smooth.csv")); fwrite(figb, file.path(FIG_DIR, "fa_primacy_persistence_bins.csv"))
 p <- ggplot() +
   ref_line(0) +
   ci_band(data = figp, mapping = aes(x, ymin = lo, ymax = hi)) +
@@ -145,4 +143,4 @@ p <- ggplot() +
   scale_x_continuous(breaks = seq(2, 14, 2)) +
   labs(x = "Years since first purchase", y = "First-impression loading (per SD)")
 save_fig(p, "fa_primacy_persistence", w = 7, h = 4.2)
-cat("-> ta8_primacy_experienced.tex, fa_primacy_persistence.{pdf,png}\n")
+cat("-> ta8_primacy_experienced.tex, fa_primacy_persistence.pdf\n")

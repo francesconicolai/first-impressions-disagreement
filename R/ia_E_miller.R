@@ -93,7 +93,6 @@ rAc  <- rowA("\\quad At portfolio formation", d[lowbrd == 1L], var = "analyst_di
 rAl  <- rowA("\\quad Lagged four quarters",   d[lowbrd == 1L], var = "adisp_lag4")
 rSIc <- rowA("\\quad Contemporaneous first-impression dispersion", d[hi_si == 1L], var = "first_ret_disp")
 rSIs <- rowA("\\quad Predetermined first-impression dispersion",   d[hi_si == 1L], var = "first_ret_disp_ssn")
-fwrite(rbindlist(PORT), file.path(IAE_OUT, sprintf("miller_portfolios%s.csv", SFX)))
 
 hd <- "\\multicolumn{3}{l}{\\textbf{%s}}\\\\"
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", trow("", c("FF4 $\\alpha$, equal-wtd", "FF4 $\\alpha$, value-wtd")), "\\midrule",
@@ -114,9 +113,6 @@ stopifnot(nobs(mp) == nobs(mc))
 cc <- function(m, v) { ct <- coeftable(m); c(coef_cell(ct[v, 1], ct[v, 3]), t_cell(ct[v, 3])) }
 p1 <- cc(mp, "z_first_ret_disp_ssn"); p2 <- cc(mp, "z_first_ret_disp_ssn:lowbrd")
 c1 <- cc(mc, "zfr"); c2 <- cc(mc, "zfr:lowbrd")
-fwrite(rbindlist(lapply(list(p = mp, c = mc), function(m) { ct <- coeftable(m)
-  data.table(term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(m)) }), idcol = "model"),
-  file.path(IAE_OUT, sprintf("miller_reg%s.csv", SFX)))
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2), "\\midrule",
   paste0("Predetermined first-impression dispersion & ", p1[1], " &", EOL), paste0(" & ", p1[2], " &", EOL),
   paste0("\\quad $\\times$ declining breadth & ", p2[1], " &", EOL), paste0(" & ", p2[2], " &", EOL),

@@ -22,13 +22,11 @@
 #  dispersion over the raw slope of belief dispersion.
 #
 #  Output: output/tables/t_mgrtypes.tex, output/figures/f_mgrtypes.{pdf,png},
-#          output/figures/fa_primacy_recency.{pdf,png},
-#          output/v5_main/mgrtypes_{panelA,panelB}.csv
+#          output/figures/fa_primacy_recency.pdf
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 cs <- file.path(DERIV_DIR, paste0("disagorigin_common_sample", UNIV_SUFFIX, ".parquet"))
 if (!file.exists(cs)) stop("run main_08_disagorigin.R first")
 
@@ -90,11 +88,6 @@ panelA <- c(
   trow("Share of managers positive on both halves", sprintf("%.3f", c(A1$pos, A2$pos))),
   trow("Managers with $\\theta_m$ on both halves", big(c(A1$nm, A2$nm))),
   trow("Observations", big(c(nobs(A1$c), nobs(A2$c)))))
-fwrite(rbindlist(lapply(list(A1, A2), function(A) data.table(
-  row = c(paste0("Q", 1:5), "Q5-Q1", "signed", "pooled"),
-  b = c(sapply(A$q, function(m) coef(m)["fd"]), coef(A$d)["fd5"], coef(A$s)["fd_s"], coef(A$c)["fd"]),
-  t = c(sapply(A$q, function(m) tval(m, "fd")), tval(A$d, "fd5"), tval(A$s, "fd_s"), tval(A$c, "fd")))), idcol = "column"),
-  file.path(OUTD, "mgrtypes_panelA.csv"))
 
 ## ---- Panel B -------------------------------------------------------------------
 w <- z[n_cell >= 2]
@@ -137,10 +130,6 @@ panelB <- c(
   trow("Share of the raw slope reproduced by anchor dispersion", share("m6")),
   trow("Share reproduced with a common loading", share("m7")),
   trow("Stock-quarter observations", big(vapply(g("m1"), nobs, numeric(1)))))
-fwrite(rbindlist(lapply(seq_along(PB), function(j) rbindlist(lapply(names(PB[[j]]), function(k) {
-  ct <- coeftable(PB[[j]][[k]]); data.table(fe = j, model = k, term = rownames(ct), b = ct[, 1], t = ct[, 3],
-                                          N = nobs(PB[[j]][[k]]), wr2 = fitstat(PB[[j]][[k]], "wr2")$wr2) })))),
-  file.path(OUTD, "mgrtypes_panelB.csv"))
 
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", panelA, "\\midrule[\\heavyrulewidth]", panelB, "\\bottomrule", "\\end{tabular}")
 write_fragment("tab:mgrtypes", lines, "t_mgrtypes.tex")
@@ -189,7 +178,7 @@ pB <- ggplot(qdf, aes(x = q, y = b, colour = spec, fill = spec, linetype = spec)
 
 fig <- pA + pB + plot_layout(widths = c(1, 1.05))
 save_fig(fig, "f_mgrtypes", w = 7.4, h = 3.5)
-cat("-> f_mgrtypes.{pdf,png}\n")
+cat("-> f_mgrtypes.pdf\n")
 
 ## ---- Appendix Figure: fa_primacy_recency (primacy vs recency dispersion) -------
 zr_dt <- z[is.finite(rec)]
@@ -257,4 +246,4 @@ fig_pr <- (pPR_A + pPR_B) +
   plot_layout(widths = c(1, 1), guides = "collect") &
   theme(legend.position = "bottom", legend.justification = "center", legend.title = element_blank())
 save_fig(fig_pr, "fa_primacy_recency", w = 7.4, h = 3.6)
-cat("-> fa_primacy_recency.{pdf,png}\n")
+cat("-> fa_primacy_recency.pdf\n")

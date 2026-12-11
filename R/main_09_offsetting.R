@@ -15,13 +15,11 @@
 #  (04_build_completed_panel.R). Quarter fixed effects; two-way (stock, quarter)
 #  clustering.
 #
-#  Output: output/tables/t09_offsetting.tex, output/figures/f09_offsetting.{pdf,png},
-#          output/v5_main/offsetting_facts.csv
+#  Output: output/tables/t09_offsetting.tex, output/figures/f09_offsetting.pdf
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 
 exf <- file.path(DERIV_DIR, "exits_trades.parquet")
 if (!file.exists(exf)) stop("run 05_build_exits_churn.R first")
@@ -74,9 +72,6 @@ tv <- dv[is.finite(turnover) & turnover > 0 & is.finite(logme) & is.finite(lrvol
          is.finite(z_n_mgr) & is.finite(z_first_ret_disp)]
 t_raw  <- feols(ltn ~ z_first_ret_disp | yq, tv, cluster = CT)
 t_ctrl <- feols(ltn ~ z_first_ret_disp + logme + z_n_mgr + lrvol_trail | yq, tv, cluster = CT)
-fwrite(data.table(cancel_mean = cancel_mean, cancel_med = cancel_med, share0 = share0, pctSD = pctSD,
-                  turnover_pct_per_sd = 100 * (exp(coef(t_ctrl)["z_first_ret_disp"]) - 1)),
-       file.path(OUTD, "offsetting_facts.csv"))
 cat(sprintf("cancel share mean %.3f median %.3f | zero-offset share %.4f | +1 SD => %+.1f%% churn\n",
             cancel_mean, cancel_med, share0, pctSD))
 
@@ -103,7 +98,6 @@ gg[, rx := resid(feols(z_first_ret_disp ~ z_net_trade + z_n_mgr + logme | yq, gg
 gg[, xb := pmin(pmax(ceiling(frank(rx, ties.method="first")/.N*10),1L),10L)]
 fd <- gg[, { m <- mean(ry); s <- sd(ry)/sqrt(.N); .(b = m, lo = m-1.96*s, hi = m+1.96*s) },
          by = xb][order(xb)]
-fwrite(fd, file.path(OUTD, "offsetting_figure_bins.csv"))
 p <- ggplot(fd, aes(xb, b)) +
   ref_line(0) +
   geom_line(colour = PAL[["navy"]], linewidth = LW_SERIES) +
@@ -112,4 +106,4 @@ p <- ggplot(fd, aes(xb, b)) +
   labs(x = "First-impression-dispersion decile (residual, net of controls)",
        y = "Offsetting churn (residual)")
 save_fig(p, "f09_offsetting", w = 8.4, h = 4.4)
-cat("-> f09_offsetting.{pdf,png}\n")
+cat("-> f09_offsetting.pdf\n")

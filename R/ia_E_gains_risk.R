@@ -134,7 +134,6 @@ rm(dlc); gc()
 REC <- rbindlist(lapply(list(A = A, B_fi = B_fi, B_be = B_be, C = list(C1, C2, C3)), function(L)
   rbindlist(lapply(seq_along(L), function(k) { ct <- coeftable(L[[k]])
     data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(L[[k]])) }))), idcol = "block")
-fwrite(REC, file.path(IAE_OUT, "gains_risk_coefficients.csv"))
 two <- function(label, cells, pad = 0) { e <- rep("", pad)
   c(trow(label, c(vapply(cells, `[`, "", 1), e)), trow("", c(vapply(cells, `[`, "", 2), e))) }
 cA <- function(v) lapply(A, function(m) if (v %in% rownames(coeftable(m))) cf(m, v) else c("", ""))

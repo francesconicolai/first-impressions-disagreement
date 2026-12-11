@@ -12,7 +12,7 @@
 #  R^2. The positive-position belief-dispersion magnitude (bp per SD, gamma = 1,
 #  monthly x 12) is computed by ia_F_held_origin.R in the design of
 #  tab:magnitudes ("Origin of disagreement", column 2) and read from
-#  output/v5_iae/magnitude_origin_held.csv; the baseline value is that table's cell.
+#  derived/magnitude_origin_held.csv; the baseline value is that table's cell.
 #
 #  Needs (fragments): tab:validation, tab:primacy, tab:recency, tab:disagorigin,
 #  tab:originvar, tab:magnitudes, tab:offsetting, tab:announcements, tab:noninfo,
@@ -46,7 +46,7 @@ both <- function(result, lab, row, k, ref = NULL, nth = 1L) {
   sh <- sprintf("\\ref{tab:%s_held}, %s", lab, if (is.null(ref)) k else ref)
   rowpair(result, sa, sh, cell_of(paste0("tab:", lab), row, k, nth), cell_of(paste0("tab:", lab, "_held"), row, k, nth)) }
 
-mh <- fread(file.path(IAE_OUT, "magnitude_origin_held.csv"))
+mh <- fread(file.path(DERIV_DIR, "magnitude_origin_held.csv"))
 mag_h <- c(coef_cell(mh$b, mh$t, 1), t_cell(mh$t))
 mag_a <- cell_of("tab:magnitudes", "Origin of disagreement", 2)
 

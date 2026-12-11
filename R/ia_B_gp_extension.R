@@ -11,7 +11,7 @@
 #  Only fund-quarters with a genuine prior fund report are kept (a first report
 #  reveals no trade), including positions whose prior weight is zero.
 #
-#  Used by v5_iab_overreaction.R and v5_iab_confirmatory.R (tab:overreact,
+#  Used by ia_B_updating.R (tab:overreact,
 #  tab:confirmatory).
 #
 #  Output: derived/gp_alpha_ext_A/gp_<yq>.parquet (16-quarter blocks)

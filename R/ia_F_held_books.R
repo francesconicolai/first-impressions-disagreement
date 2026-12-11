@@ -45,9 +45,6 @@ xj <- cm[yq >= mgr_first_ever + 8 & is.finite(b0) & is.finite(b4) & is.finite(b8
 xj[, `:=`(zam = zscore(a_mean), zm4 = zscore(b0), z0 = zscore(b4), zp4 = zscore(b8)), by = yq]
 mj <- feols(zam ~ zm4 + z0 + zp4 | permno^yq, xj, cluster = ~ permno + yq)
 ms <- list(m1, mj); rm(cm, x1, xj); gc()
-fwrite(rbindlist(lapply(1:2, function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "twobook_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2),
   trow("Dependent variable", "\\multicolumn{2}{c}{Manager's common component of perceived alpha}"), "\\midrule",
   coef_rows("Year before the first purchase", ms, "zm4", stars = "t"),
@@ -75,7 +72,7 @@ fx <- S[!is.na(family)]; fx[, r := runif(.N)]; setorder(fx, family, permno, yq, 
 vB <- vs(fx, c("family","permno","yq")); rm(S, fx); gc()
 V <- data.table(cells = c("manager","family"), n_cells = c(vA["cells"], vB["cells"]), share = c(vA["within"], vB["within"]),
                 independence = c(vA["bench"], vB["bench"]))
-fwrite(V, file.path(IAE_OUT, "twobook_held_varshares.csv")); print(V)
+print(V)
 
 ## ---- tab:carried_held ---------------------------------------------------------------
 mb <- read_deriv("manager_belief_panel", c("manager","fundno","yq","permno","alpha_static","alpha_gp","diff_fund","n_fund_now",
@@ -87,9 +84,6 @@ d[, z_mgr := zscore(ret_mgr), by = yq]; d[, z_fund := zscore(ret_fund), by = yq]
 race <- function(belief) { d[, z_a := zscore(get(belief))]
   feols(z_a ~ z_mgr + z_fund + z_spell | permno^yq, d, cluster = ~ permno + manager) }
 ms <- list(race("alpha_static"), race("alpha_gp"))
-fwrite(rbindlist(lapply(1:2, function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "carried_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2), trow("Belief", c("Static", "Inertia-free (GP)")), "\\midrule",
   coef_rows("Manager first impression", ms, "z_mgr"),
   coef_rows("Fund first impression", ms, "z_fund"),

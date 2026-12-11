@@ -16,12 +16,11 @@
 #   q0+1..q0+4, belief dates from q0+5 (load_universe scale).
 #  Two-way (stock, quarter) clustering.
 #
-#  Output: output/tables/t02_primacy.tex, output/v5_main/primacy_coefficients.csv
+#  Output: output/tables/t02_primacy.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 if (UNIVERSE != "A") stop("tab:primacy is the Option A table; see IA tab:primacy_held for positive positions")
 CL <- ~ permno + yq
 r4 <- build_r4f()
@@ -84,7 +83,7 @@ ms <- list(m1, m2, m3, m4, m5, m6)
 vars <- c("z_first4", "z_first8", "z_first4", "z_first4", "z_first4", "zx")
 res <- rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
   data.table(column = k, term = vars[k], b = ct[vars[k], 1], se = ct[vars[k], 2], t = ct[vars[k], 3], p = ct[vars[k], 4], N = nobs(ms[[k]])) }))
-fwrite(res, file.path(OUTD, "primacy_coefficients.csv")); print(res)
+print(res)
 cells <- vapply(seq_along(ms), function(k) paste0(fmt_num(res$b[k], 3), star_p(res$p[k])), "")
 tcs   <- vapply(seq_along(ms), function(k) t_cell(res$t[k]), "")
 lines <- c("\\begin{tabular}{lcccccc}", "\\toprule", num_head(6),

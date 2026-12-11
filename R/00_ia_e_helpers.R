@@ -32,7 +32,6 @@ num_head <- function(k) trow("", sprintf("(%d)", seq_len(k)))
 # fragments of this group always go to the baseline output/tables directory
 IAE_TAB_DIR <- file.path(PKG_ROOT, "output", "tables")
 IAE_FIG_DIR <- file.path(PKG_ROOT, "output", "figures")
-IAE_OUT     <- file.path(PKG_ROOT, "output", "v5_iae"); dir.create(IAE_OUT, showWarnings = FALSE, recursive = TRUE)
 write_iae <- function(label, lines, file) {
   writeLines(c(paste0("% label: ", label), lines), file.path(IAE_TAB_DIR, file))
   cat(sprintf("-> %s (%s)\n", file, label)) }

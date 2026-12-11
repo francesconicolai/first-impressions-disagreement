@@ -42,10 +42,6 @@ b2 <- feols(z_alpha ~ z_pt + logme | yq, db, cluster = CL)
 b3 <- feols(z_aw ~ z_pt + logme | yq, db, cluster = CL)
 cat(sprintf("note: active weight on the price-target return %.3f (t %.2f)\n", coef(b3)["z_pt"], tval(b3, "z_pt")))
 rm(db); gc()
-ms <- list(a1, a2, b1, b2, b3)
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(model = c("A1","A2","B1","B2","B_active")[k], term = rownames(ct), b = ct[, 1], t = ct[, 3], p = ct[, 4],
-             N = nobs(ms[[k]]), r2 = r2(ms[[k]], "r2")) })), file.path(IAE_OUT, "validation_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2),
   trow("Dependent variable", c("Portfolio weight", "Perceived alpha")), "\\midrule",
   "\\multicolumn{3}{l}{\\textbf{Panel A: Mechanical component}} \\\\",

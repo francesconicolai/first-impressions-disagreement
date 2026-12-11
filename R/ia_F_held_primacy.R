@@ -48,7 +48,7 @@ m3 <- feols(z_alpha ~ z_first4 + z_rec + logme + logivar | permno^yq, g, cluster
 ms <- list(m1, m2, m3); vars <- c("z_first4", "z_first8", "z_first4")
 res <- rbindlist(lapply(1:3, function(k) { ct <- coeftable(ms[[k]])
   data.table(column = k, b = ct[vars[k], 1], se = ct[vars[k], 2], t = ct[vars[k], 3], p = ct[vars[k], 4], N = nobs(ms[[k]])) }))
-fwrite(res, file.path(IAE_OUT, "primacy_held_coefficients.csv")); print(res)
+print(res)
 sxq <- "Stock $\\times$ quarter"
 lines <- c("\\begin{tabular}{lccc}", "\\toprule", num_head(3),
   trow("Window", c("4 quarters", "8 quarters", "4 quarters")),
@@ -82,9 +82,6 @@ ibes_ctrl  <- paste(price_ctrl, "+ z_PTIR + z_REC + z_FEPS + z_EPS_REV")
 ff  <- function(rhs, fe, d) feols(as.formula(sprintf("z_alpha ~ z_first4 + z_rec4 + %s | %s", rhs, fe)), d, cluster = CL)
 ibe <- apr[complete.cases(apr[, .(z_PTIR, z_REC, z_FEPS, z_EPS_REV)])]
 M <- list(ff(price_ctrl, "yq", apr), ff(price_ctrl, "permno + yq", apr), ff(ibes_ctrl, "yq", ibe), ff(ibes_ctrl, "permno + yq", ibe))
-fwrite(rbindlist(lapply(1:4, function(k) { ct <- coeftable(M[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(M[[k]])) })),
-  file.path(IAE_OUT, "recency_held_coefficients.csv"))
 labs <- c(z_first4 = "First-impression return", z_rec4 = "Trailing return", z_mom4 = "Prior-year return",
           z_mom8 = "Two-year-prior return", z_PTIR = "Price-target-implied return", z_REC = "Recommendation",
           z_FEPS = "Forward E/P", z_EPS_REV = "EPS revision", logme = "Log size", logivar = "Log idiosyncratic variance")

@@ -45,7 +45,7 @@ cat(sprintf("\ngain: young (age %.0f) %.3f  ->  old (age %.0f) %.3f   (declines 
             MIDS[1], gains$b[1], MIDS[5], gains$b[5]))
 # Hand the measured profile to ia_B_mechanism_sim.R, which plots it against the
 # simulated mechanical and learning benchmarks. 07 runs before a13 in run_all.
-fwrite(gains, file.path(dirname(FIG_DIR), "gain_profile_data.csv"))
+fwrite(gains, file.path(DERIV_DIR, "gain_profile_data.csv"))
 
 ## --- (B) conviction grows with age ----------------------------------------
 mc <- feols(w ~ log(holding_age) | fundno^yq, gp, cluster = ~ permno + yq)
@@ -79,7 +79,7 @@ cat(sprintf("             holdings count of contributing fund-quarters: %.0f -> 
             f$nhold, l$nhold))
 # Hand the conviction profile to ia_B_mechanism_sim.R as well, which assembles the
 # three-panel main-text figure from these two profiles plus the simulated benchmarks.
-fwrite(conv, file.path(dirname(FIG_DIR), "conviction_profile_data.csv"))
+fwrite(conv, file.path(DERIV_DIR, "conviction_profile_data.csv"))
 
 ## --- Figure ---------------------------------------------------------------
 # The main-text figure needs the simulated mechanical and learning benchmarks

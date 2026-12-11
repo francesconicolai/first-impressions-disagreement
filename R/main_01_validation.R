@@ -20,12 +20,11 @@
 #  Two-way (stock, quarter) clustering.
 #  (section 4, origin rows).
 #
-#  Output: output/tables/t01_validation.tex, output/v5_main/validation_coefficients.csv
+#  Output: output/tables/t01_validation.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 if (UNIVERSE != "A") stop("tab:validation is the Option A table; see IA tab:validation_held")
 cs <- file.path(DERIV_DIR, paste0("disagorigin_common_sample", UNIV_SUFFIX, ".parquet"))
 if (!file.exists(cs)) stop("run main_08_disagorigin.R first")
@@ -103,10 +102,6 @@ c1 <- feols(z_wd ~ z_first_ret_disp | yq, S, cluster = CL)
 c2 <- feols(z_belief_disp ~ z_first_ret_disp | yq, S, cluster = CL)
 cat(sprintf("Panel C: corr(weight dispersion, belief dispersion) %.3f\n", S[, cor(z_wd, z_belief_disp)]))
 
-ms <- list(a1, a2, b1, b2, b3, c1, c2)
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(model = c("A1","A2","B1","B2","B_active","C1","C2")[k], term = rownames(ct), b = ct[, 1], t = ct[, 3], p = ct[, 4],
-             N = nobs(ms[[k]]), r2 = r2(ms[[k]], "r2")) })), file.path(OUTD, "validation_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2),
   trow("Dependent variable", c("Portfolio weight", "Perceived alpha")), "\\midrule",
   "\\multicolumn{3}{l}{\\textbf{Panel A: Mechanical component}} \\\\",

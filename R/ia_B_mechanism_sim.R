@@ -66,7 +66,7 @@ AGE_MAX  <- 40L
 # profile must be drawn at the same x, and the calibration must compare the same
 # two endpoints the gain regression does. We take both from the data (the mean
 # holding age in each bucket) and fall back to the midpoints if 07 has not run.
-GP_FILE <- file.path(dirname(FIG_DIR), "gain_profile_data.csv")
+GP_FILE <- file.path(DERIV_DIR, "gain_profile_data.csv")
 mids <- if (file.exists(GP_FILE)) fread(GP_FILE)$mid else c(2, 3.5, 6, 12, 28)
 AGE_LO <- as.integer(round(mids[1]))
 AGE_HI <- as.integer(round(mids[length(mids)]))
@@ -385,7 +385,7 @@ cat("\n-> fa13_mechanism_sim.{pdf,png}\n")
 #  are not comparable across worlds: each carries its own noise structure. The
 #  measured levels are quoted in the text.
 # ---------------------------------------------------------------------------
-cv_file <- file.path(dirname(FIG_DIR), "conviction_profile_data.csv")
+cv_file <- file.path(DERIV_DIR, "conviction_profile_data.csv")
 if (file.exists(GP_FILE) && file.exists(cv_file)) {
   dg <- fread(GP_FILE); cv <- fread(cv_file)
 

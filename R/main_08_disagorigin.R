@@ -12,13 +12,11 @@
 #  (6) history with stock and quarter fixed effects on the same observations.
 #  Two-way (stock, quarter) clustering.
 #
-#  Output: output/tables/t05_disagreement_origin.tex, output/figures/f05_disagreement_origin.{pdf,png},
-#          output/v5_main/disagorigin_{coefficients,figure_bins}.csv
+#  Output: output/tables/t05_disagreement_origin.tex, output/figures/f05_disagreement_origin.pdf
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 zs <- function(x) (x - mean(x)) / sd(x)
 
 d <- as.data.table(arrow::read_parquet(file.path(DERIV_DIR, paste0("completed_stock_quarters", UNIV_SUFFIX, ".parquet"))))
@@ -41,10 +39,6 @@ ms <- list(fit("z_belief_disp", "z_first_ret_disp"),
            fit("z_belief_disp", "z_first_ret_disp + labs_recent"),
            fit("z_belief_disp", "z_first_ret_disp_y1"),
            fit("z_belief_disp", "z_first_ret_disp", fe = "permno + yq"))
-fwrite(rbindlist(lapply(seq_along(ms), function(k) {
-  ct <- coeftable(ms[[k]]); data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4],
-                                       N = nobs(ms[[k]]), wr2 = fitstat(ms[[k]], "wr2")$wr2) })),
-       file.path(OUTD, "disagorigin_coefficients.csv"))
 
 lines <- c("\\begin{tabular}{lcccccc}", "\\toprule", num_head(6), "\\midrule",
   coef_rows("First-impression dispersion", ms, "z_first_ret_disp"),
@@ -66,7 +60,7 @@ bs[, bin := cut(x, breaks = unique(quantile(x, seq(0, 1, length.out = 26))), inc
 bins <- bs[, .(x = mean(x), y = mean(y), se = sd(y) / sqrt(.N), N = .N), by = bin]
 bins[, `:=`(lo = y - 1.96 * se, hi = y + 1.96 * se)]
 slope <- sum(bs$x * bs$y) / sum(bs$x^2)
-setorder(bins, bin); fwrite(bins, file.path(OUTD, "disagorigin_figure_bins.csv"))
+setorder(bins, bin)
 cat(sprintf("figure: %s plotted stock-quarters, slope %.6f, omitted zero-dispersion share %.4f\n",
             big(nrow(bs)), slope, 1 - nrow(bs) / nrow(d)))
 p <- ggplot(bins, aes(x, y)) + geom_hline(yintercept = 0, colour = "grey80", linewidth = .3) +
@@ -77,5 +71,4 @@ p <- ggplot(bins, aes(x, y)) + geom_hline(yintercept = 0, colour = "grey80", lin
   theme_classic(base_family = "serif", base_size = 12) +
   theme(axis.title = element_text(size = 11), plot.margin = margin(8, 8, 8, 8))
 ggsave(file.path(FIG_DIR, "f05_disagreement_origin.pdf"), p, width = 6.6, height = 4.8, device = cairo_pdf)
-ggsave(file.path(FIG_DIR, "f05_disagreement_origin.png"), p, width = 6.6, height = 4.8, dpi = 200)
-cat("-> f05_disagreement_origin.{pdf,png}\n")
+cat("-> f05_disagreement_origin.pdf\n")

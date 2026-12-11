@@ -53,10 +53,6 @@ ms <- list(fit("z_belief_disp", "z_first_ret_disp"),
            fit("z_belief_disp", "z_first_ret_disp + labs_recent"),
            fit("z_belief_disp", "z_first_ret_disp_y1"),
            fit("z_belief_disp", "z_first_ret_disp", fe = "permno + yq", data = d6))
-fwrite(rbindlist(lapply(seq_along(ms), function(k) {
-  ct <- coeftable(ms[[k]]); data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4],
-                                       N = nobs(ms[[k]]), wr2 = fitstat(ms[[k]], "wr2")$wr2) })),
-       file.path(IAE_OUT, "disagorigin_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcccccc}", "\\toprule", num_head(6), "\\midrule",
   coef_rows("First-impression dispersion", ms, "z_first_ret_disp"),
   coef_rows("First-full-year dispersion", ms, "z_first_ret_disp_y1"),
@@ -81,7 +77,6 @@ imp <- rbindlist(lapply(names(SRC), function(i) { others <- setdiff(names(SRC), 
   data.table(source = i, standalone = R[[i]], incremental = full - R[[key(others)]], shapley = sh, share = sh / full) }))
 stopifnot(abs(sum(imp$shapley) - full) < 1e-10)
 print(imp)
-fwrite(imp, file.path(IAE_OUT, "originvar_held.csv"))
 lab <- c(F = "First-impression dispersion", E = "First-purchase earnings-yield dispersion", A = "Analyst-forecast dispersion")
 rows <- sapply(seq_len(nrow(imp)), function(j) { r <- imp[j]
   paste0(lab[[r$source]], " & ", paste(fmt_num(c(r$standalone, r$incremental, r$shapley)), collapse = " & "),
@@ -99,7 +94,7 @@ write_iae("tab:originvar_held", c("\\begin{tabular}{lcccc}", "\\toprule",
 d[, raw_sd_annual_bp := 1e4 * ALPHA_ANN * raw_sd]
 mm <- fit("raw_sd_annual_bp", "z_first_ret_disp")
 fwrite(data.table(term = "z_first_ret_disp", b = coef(mm)[["z_first_ret_disp"]], t = tval(mm, "z_first_ret_disp"),
-                  p = coeftable(mm)["z_first_ret_disp", 4], N = nobs(mm)), file.path(IAE_OUT, "magnitude_origin_held.csv"))
+                  p = coeftable(mm)["z_first_ret_disp", 4], N = nobs(mm)), file.path(DERIV_DIR, "magnitude_origin_held.csv"))
 cat(sprintf("HELD origin magnitude: %.2f bp per SD (t %.2f)\n", coef(mm)[1], tval(mm, "z_first_ret_disp")))
 
 ## ---- Figure: 25 equal-count bins of quarter-demeaned dispersions (zero history
@@ -110,7 +105,7 @@ bs[, bin := cut(x, breaks = unique(quantile(x, seq(0, 1, length.out = 26))), inc
 bins <- bs[, .(x = mean(x), y = mean(y), se = sd(y) / sqrt(.N), N = .N), by = bin]
 bins[, `:=`(lo = y - 1.96 * se, hi = y + 1.96 * se)]
 slope <- sum(bs$x * bs$y) / sum(bs$x^2)
-setorder(bins, bin); fwrite(bins, file.path(IAE_OUT, "held_f05_bins.csv"))
+setorder(bins, bin)
 cat(sprintf("figure: %s plotted stock-quarters, slope %.6f\n", big(nrow(bs)), slope))
 p <- ggplot(bins, aes(x, y)) + geom_hline(yintercept = 0, colour = "grey80", linewidth = .3) +
   geom_vline(xintercept = 0, colour = "grey80", linewidth = .3) +
@@ -120,5 +115,4 @@ p <- ggplot(bins, aes(x, y)) + geom_hline(yintercept = 0, colour = "grey80", lin
   theme_classic(base_family = "serif", base_size = 12) +
   theme(axis.title = element_text(size = 11), plot.margin = margin(8, 8, 8, 8))
 ggsave(file.path(IAE_FIG_DIR, "held_f05_disagreement_origin.pdf"), p, width = 6.6, height = 4.8, device = cairo_pdf)
-ggsave(file.path(IAE_FIG_DIR, "held_f05_disagreement_origin.png"), p, width = 6.6, height = 4.8, dpi = 200)
-cat("-> held_f05_disagreement_origin.{pdf,png}\n")
+cat("-> held_f05_disagreement_origin.pdf\n")

@@ -7,12 +7,11 @@
 #  dispersion excluded from the sort). The console diagnostics of the source are
 #  kept; the script writes no table.
 #
-#  Output: output/figures/f06_consequences.{pdf,png}, output/v5_main/consequences_fig_{a,b}.csv
+#  Output: output/figures/f06_consequences.pdf
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 d <- read_completed(c("permno", "yq", "belief_disp", "first_ret_disp", "analyst_disp",
                       "n_mgr", "logme", "rvol_fwd", "rvol_trail", "turnover", "qdvol"))
 # Standardize the disagreement measures, breadth, and analyst dispersion within
@@ -154,6 +153,5 @@ pB <- ggplot(pb_dat, aes(dq, turn, colour = sz, group = sz)) +
 p <- (pA | pB) + patchwork::plot_annotation(tag_levels = "A")
 save_fig(p, "f06_consequences", w = 11.4, h = 4.6)
 
-cat("\n-> f06_consequences.{pdf,png}  (this script emits no table; the old t06 was retired from the paper)\n")
+cat("\n-> f06_consequences.pdf\n")
 cat("done.\n")
-fwrite(pa_dat, file.path(OUTD, "consequences_fig_a.csv")); fwrite(pb_dat, file.path(OUTD, "consequences_fig_b.csv"))

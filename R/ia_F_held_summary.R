@@ -11,7 +11,7 @@
 #  (04_build_completed_panel.R under HELD) with offsetting churn of solo managers
 #  including full sales (05_build_exits_churn.R). Panel E: manager careers.
 #
-#  Output: output/tables/ta_summary_held.tex, output/v5_iae/summary_held_values.csv
+#  Output: output/tables/ta_summary_held.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) { Sys.setenv(MF_UNIVERSE = "HELD"); source("00_setup.R") }
 if (UNIVERSE != "HELD") stop("ia_F_held_summary.R runs under MF_UNIVERSE=HELD")
@@ -92,7 +92,6 @@ rE <- c(srow("Funds run per manager", car$n_funds, 1), srow("Career span (years)
         srow("Tenure per fund (years)", car$avg_tenure_yrs, 1),
         trow("\\quad Solo-managed share of manager-matched fund-quarters", c("", sprintf("%.2f", solo_share), "", "", "", "")))
 
-fwrite(rbindlist(VALS), file.path(IAE_OUT, "summary_held_values.csv"))
 lines <- c("\\begin{tabular}{lrrrrrr}", "\\toprule", trow("Variable", c("N","Mean","SD","P25","Median","P75")), "\\midrule",
   panel("Panel A: Holdings and beliefs (fund-stock-quarter)"), rA, "\\midrule[\\heavyrulewidth]",
   panel("Panel B: Stock characteristics and risk (stock-quarter)"), rB, "\\midrule[\\heavyrulewidth]",

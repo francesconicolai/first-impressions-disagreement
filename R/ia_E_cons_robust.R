@@ -96,7 +96,6 @@ vlev <- feols(y_vol ~ zbd * zlev  + lrvol_trail + zsz | yq, d, cluster = CT)
 vbet <- feols(y_vol ~ zbd * zbeta + lrvol_trail + zsz | yq, d, cluster = CT)
 irow <- function(label, m, v) { cc <- cell2(m, v)
   c(paste0(label, " & ", cc[1], " & & & &", EOL), paste0(" & ", cc[2], " & & & &", EOL)) }
-fwrite(rbindlist(rec), file.path(IAE_OUT, sprintf("cons_robust_%s.csv", UNIVERSE)))
 lines <- c("\\begin{tabular}{lccccc}", "\\toprule", num_head(5),
   trow("Outcome", c("\\shortstack{Future\\\\volatility}", "\\shortstack{Future\\\\volatility}", "Turnover",
                     "\\shortstack{Belief\\\\dispersion}", "\\shortstack{Offsetting\\\\churn}")),

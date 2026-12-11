@@ -16,12 +16,11 @@
 #  cells, one book per manager, within stock x quarter) are recomputed and
 #  printed.
 #
-#  Output: output/tables/t_twobook.tex, output/v5_main/twobook_{coefficients,varshares}.csv
+#  Output: output/tables/t_twobook.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 set.seed(1); r4 <- build_r4f()[, .(permno, yq, r4f)]
 
 mb <- read_deriv("manager_belief_panel", c("manager","fundno","yq","permno","alpha_static","ret_mgr","mgr_first_ever","held"))
@@ -39,9 +38,6 @@ xj <- cm[yq >= mgr_first_ever + 8 & is.finite(b0) & is.finite(b4) & is.finite(b8
 xj[, `:=`(zam = zscore(a_mean), zm4 = zscore(b0), z0 = zscore(b4), zp4 = zscore(b8)), by = yq]
 mj <- feols(zam ~ zm4 + z0 + zp4 | permno^yq, xj, cluster = ~ permno + yq)
 ms <- list(m1, mj)
-fwrite(rbindlist(lapply(1:2, function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], N = nobs(ms[[k]])) })),
-  file.path(OUTD, "twobook_coefficients.csv"))
 cat(sprintf("cells with a zero book: %.1f%%\n", 100 * x1[, mean(nheld < nb)]))
 
 lines <- c("\\begin{tabular}{lcc}", "\\toprule", num_head(2),
@@ -71,4 +67,4 @@ vA <- vs(S, c("manager","permno","yq"))
 fx <- S[!is.na(family)]; fx[, r := runif(.N)]; setorder(fx, family, permno, yq, r); fx <- fx[, .SD[1], by = .(family, permno, yq, manager)]
 vB <- vs(fx, c("family","permno","yq"))
 V <- data.table(cells = c("manager", "family"), n_cells = c(vA["cells"], vB["cells"]), share = c(vA["within"], vB["within"]), independence = c(vA["bench"], vB["bench"]))
-fwrite(V, file.path(OUTD, "twobook_varshares.csv")); print(V)
+print(V)

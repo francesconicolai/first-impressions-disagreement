@@ -62,9 +62,6 @@ o3  <- feols(y_off   ~ z_belief_disp + z_net_trade + z_n_mgr + logme | yq, g, cl
 gr1 <- feols(y_gross ~ z_first_ret_disp + z_n_mgr + logme | yq, g, cluster = CT)
 nt1 <- feols(y_net   ~ z_first_ret_disp + z_n_mgr + logme | yq, g, cluster = CT)
 ms <- list(o1, o2, o3, gr1, nt1)
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "share_offset_coefficients.csv"))
 lines <- c("\\begin{tabular}{lccccc}", "\\toprule",
   "\\multicolumn{6}{l}{\\textbf{Panel A: Stock-quarter regressions}}\\\\",
   trow("", c("\\multicolumn{3}{c}{Log offsetting churn}", "\\multicolumn{1}{c}{Log gross trade}", "\\multicolumn{1}{c}{Log net trade}")),

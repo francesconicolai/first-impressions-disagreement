@@ -15,7 +15,7 @@
 #  does not depend on the number of threads (CONFIRM_PERM_THREADS, default all
 #  cores but one). The real coefficient and three draws are checked against a
 #  run used one sequential generator, so individual draws differ from it.)
-#  Output: output/v5_iab/confirm_permutation.csv and the p-value on the console.
+#  Output: permutation p-value printed on the console.
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 t_start <- Sys.time()
@@ -62,9 +62,4 @@ stopifnot(max(val$error) < 1e-10 * max(1, abs(val$R)))
 pval <- (1 + sum(abs(perm) >= abs(real))) / (ND + 1)
 cat(sprintf("confirmatory permutation: real %+.5f | perm mean %+.5f sd %.5f | draws %d | two-sided p = %.3f | N %s | cells %s\n",
             real, mean(perm), sd(perm), ND, pval, big(nrow(p)), big(length(counts))))
-dir.create(file.path(PKG_ROOT, "output", "v5_iab"), showWarnings = FALSE, recursive = TRUE)
-fwrite(data.table(real = real, perm_mean = mean(perm), perm_sd = sd(perm), draws = ND, seed = SEED,
-                  p_two_sided = pval, N = nrow(p), cells = length(counts)),
-       file.path(PKG_ROOT, "output", "v5_iab", "confirm_permutation.csv"))
-fwrite(data.table(draw = seq_len(ND) - 1L, b = perm), file.path(PKG_ROOT, "output", "v5_iab", "confirm_permutation_draws.csv"))
 cat(sprintf("total %.1f min\n", as.numeric(difftime(Sys.time(), t_start, units = "mins"))))

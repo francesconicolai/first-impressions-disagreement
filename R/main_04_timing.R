@@ -87,8 +87,6 @@ c3 <- feols(z_alpha ~ zpre + zpost | permno^yq, D[is.finite(zpre) & is.finite(zp
 cat(sprintf("C: candidates %s, inside q0 %.1f%% (near %.1f%%), pairs %s funds %s | paper %+.4f | month-dated %+.4f | before %+.4f after %+.4f\n",
             big(n_cand), 100 * sh_in, 100 * sh_near, big(uniqueN(D[, .(fundno, permno)])), big(uniqueN(D$fundno)),
             coef(c1)["zf"], coef(c2)["zm"], coef(c3)["zpre"], coef(c3)["zpost"]))
-saveRDS(list(n_cand = n_cand, sh_in = sh_in, sh_near = sh_near, pos = pos, n_pairs = uniqueN(D[, .(fundno, permno)]), n_funds = uniqueN(D$fundno)),
-        file.path(dirname(TAB_DIR), "monthdated_stats.rds"))
 
 ## ---- LaTeX fragment --------------------------------------------------------------
 EOL <- " \\\\"

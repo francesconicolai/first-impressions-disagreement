@@ -14,7 +14,6 @@
 #     weights) and genuine prior fund reports (derived/gp_alpha_A_999 from
 #     07_build_gp_speed_panels.R); first-purchase dates come from the complete static held
 #     history under the same screen (
-#  The grid is saved to output/figures/fa2b_speccurve_grid.csv.
 #  Francesco Nicolai & Simona Risteska
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
@@ -109,7 +108,6 @@ R <- rbindlist(res)
 stopifnot(nrow(R) == 336L)
 R[, `:=`(lo = b - 1.96 * se, hi = b + 1.96 * se, sig = abs(t) > 1.96)]
 setorder(R, b); R[, rank := .I]
-fwrite(R, file.path(FIG_DIR, "fa2b_speccurve_grid.csv"))
 base <- R[belief == "static" & screen == "10-499" & winsor == "0.5/99.5" & window == "first4" & cluster == "stock+quarter"]
 cat(sprintf("SPEC CURVE: %d specs | %d positive | %d significant at 5%% | min %+.4f median %+.4f max %+.4f | baseline %+.4f\n",
     nrow(R), sum(R$b > 0), sum(R$sig), min(R$b), median(R$b), max(R$b), base$b))
@@ -121,4 +119,4 @@ p <- ggplot(R, aes(rank, b, colour = belief)) +
   scale_colour_manual(values = c(static = unname(PAL["navy"]), GP = unname(PAL["grey"])), name = "Belief") +
   labs(x = "Specification (sorted by estimate)", y = "First-impression loading (per SD)")
 save_fig(p, "fa2b_primacy_speccurve", w = 8, h = 4.8)
-cat("-> fa2b_primacy_speccurve.{pdf,png}\n")
+cat("-> fa2b_primacy_speccurve.pdf\n")

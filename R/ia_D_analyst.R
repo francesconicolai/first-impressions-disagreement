@@ -289,8 +289,7 @@ for (k in names(mR)) { rec(paste0("REC ", k), mR[[k]], c("zf","zpre")); say("REC
 
 ## ---- fragments ------------------------------------------------------------------------------
 Rt <- rbindlist(RES)
-dir.create(file.path(PKG_ROOT, "output", "v5_iad"), showWarnings = FALSE, recursive = TRUE)
-fwrite(Rt[grepl("^PLACEBO", tag)], file.path(PKG_ROOT, "output", "v5_iad", "analyst_placebo.csv"))   # numbers quoted in the caption and text
+print(Rt[grepl("^PLACEBO", tag)])
 gb <- function(tg, vv) { r <- Rt[tag == tg & var == vv]; if (!nrow(r)) "" else coef_cell(r$b[1], r$t[1]) }
 gt <- function(tg, vv) { r <- Rt[tag == tg & var == vv]; if (!nrow(r)) "" else t_cell(r$t[1], 1) }
 n_ <- function(tg) big(Rt[tag == tg]$N[1]); w_ <- function(tg) fmt_num(Rt[tag == tg]$wr2[1])

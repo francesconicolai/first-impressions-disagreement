@@ -17,12 +17,11 @@
 #  standardized on its held rows. Stock x quarter FE; clustering by stock and
 #  manager.
 #
-#  Output: output/tables/t03_manager_carried.tex, output/v5_main/carried_coefficients.csv
+#  Output: output/tables/t03_manager_carried.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2); setFixest_nthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 if (UNIVERSE != "A") stop("tab:carried is the Option A table; see IA tab:carried_held")
 
 mb <- read_deriv("manager_belief_panel",
@@ -73,9 +72,6 @@ x <- zret(x)
 m3 <- fit(x)
 
 ms <- list(m1, m2, m3)
-fwrite(rbindlist(lapply(1:3, function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(OUTD, "carried_coefficients.csv"))
 lines <- c("\\begin{tabular}{lccc}", "\\toprule", num_head(3),
   trow("Sample", c("Held + zeros", "Zeros only", "Held + zeros")),
   trow("Belief", c("Static", "Static", "Inertia-free (GP)")),

@@ -352,7 +352,6 @@ ref_line <- function(v = 0, ...)
 
 save_fig <- function(plot, name, w = 7, h = 4.4) {
   ggsave(file.path(FIG_DIR, paste0(name, ".pdf")), plot, width = w, height = h, device = cairo_pdf)
-  ggsave(file.path(FIG_DIR, paste0(name, ".png")), plot, width = w, height = h, dpi = 320, bg = "white")
   invisible(plot)
 }
 

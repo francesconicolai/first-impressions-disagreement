@@ -37,7 +37,6 @@ D <- rbindlist(list(
   dtab(feols(z_alpha ~ i(fdec, ref = 5) | permno^yq + fundno^yq, P, cluster = CL), "Held + zeros, stock and fund by quarter FE")))
 rm(P); gc()
 D[, `:=`(lo = b - 1.96 * se, hi = b + 1.96 * se)]
-fwrite(D, file.path(FIG_DIR, "fa_decile_profile.csv"))
 for (s in unique(D$sample)) cat(sprintf("%s (N %s): %s\n", s, big(D[sample == s, N[1]]),
   paste(sprintf("D%d %+.4f", D[sample == s, decile], D[sample == s, b]), collapse = " ")))
 D[, sample := factor(sample, levels = c("Held + zeros", "Held positions", "Zero positions", "Held + zeros, stock and fund by quarter FE"))]
@@ -49,4 +48,4 @@ pg <- ggplot(D, aes(decile, b, colour = sample, fill = sample)) + ref_line() +
   labs(x = "Decile of the first-impression return (within quarter)", y = "Perceived alpha relative to decile 5 (SD)") +
   guides(colour = guide_legend(nrow = 2), fill = guide_legend(nrow = 2))
 save_fig(pg, "fa_decile_profile", w = 7, h = 4.6)
-cat("-> fa_decile_profile.{pdf,png}\n")
+cat("-> fa_decile_profile.pdf\n")

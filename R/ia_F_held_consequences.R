@@ -32,8 +32,7 @@ setDTthreads(2); setFixest_nthreads(2)
 CT <- ~ permno + yq
 save_iae_fig <- function(p, name, w, h) {
   ggsave(file.path(IAE_FIG_DIR, paste0(name, ".pdf")), p, width = w, height = h, device = cairo_pdf)
-  ggsave(file.path(IAE_FIG_DIR, paste0(name, ".png")), p, width = w, height = h, dpi = 320, bg = "white")
-  cat(sprintf("-> %s.{pdf,png}\n", name)) }
+  cat(sprintf("-> %s.pdf\n", name)) }
 
 ## ============================ tab:offsetting_held ============================
 exf <- file.path(DERIV_DIR, "exits_trades.parquet")
@@ -81,9 +80,6 @@ tv <- dv[is.finite(turnover) & turnover > 0 & is.finite(logme) & is.finite(lrvol
 t_raw  <- feols(ltn ~ z_first_ret_disp | yq, tv, cluster = CT)
 t_ctrl <- feols(ltn ~ z_first_ret_disp + logme + z_n_mgr + lrvol_trail | yq, tv, cluster = CT)
 ms <- list(m1, m2, m3, t_raw, t_ctrl)
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "offsetting_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lccccc}", "\\toprule",
   trow("Dependent variable", c("\\multicolumn{3}{c}{Log offsetting churn}", "\\multicolumn{2}{c}{Log turnover}")),
   "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}", num_head(5), "\\midrule",
@@ -104,7 +100,7 @@ gg[, ry := resid(feols(y_off            ~ z_net_trade + z_n_mgr + logme | yq, gg
 gg[, rx := resid(feols(z_first_ret_disp ~ z_net_trade + z_n_mgr + logme | yq, gg))]
 gg[, xb := pmin(pmax(ceiling(frank(rx, ties.method = "first") / .N * 10), 1L), 10L)]
 fd <- gg[, { m <- mean(ry); s <- sd(ry) / sqrt(.N); .(b = m, lo = m - 1.96 * s, hi = m + 1.96 * s) }, by = xb][order(xb)]
-fwrite(fd, file.path(IAE_OUT, "held_f09_bins.csv")); print(fd)
+print(fd)
 p9 <- ggplot(fd, aes(xb, b)) + ref_line(0) +
   geom_line(colour = PAL[["navy"]], linewidth = LW_SERIES) +
   estimates(aes(ymin = lo, ymax = hi)) +
@@ -131,9 +127,6 @@ d <- d[is.finite(z_belief_disp) & is.finite(z_first_ret_disp) & is.finite(z_anal
        is.finite(lrvol_trail) & is.finite(logme)]
 f <- function(dv, x) feols(as.formula(sprintf("%s ~ %s + z_analyst_disp + lrvol_trail + logme | yq", dv, x)), d, cluster = CT)
 ms <- list(f("y_vol", "z_belief_disp"), f("y_vol", "z_first_ret_disp"), f("y_news", "z_belief_disp"), f("y_news", "z_first_ret_disp"))
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "noninfo_held_coefficients.csv"))
 lines <- c("\\begin{tabular}{lcccc}", "\\toprule",
   trow("", c("\\multicolumn{2}{c}{Future volatility}", "\\multicolumn{2}{c}{Future earnings surprise}")),
   "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}", num_head(4), "\\midrule",
@@ -161,10 +154,9 @@ tv[, sz := cut(logme, quantile(logme, 0:3 / 3, na.rm = TRUE), labels = c("small"
 tv[, dq := pmin(pmax(ceiling(frank(first_ret_disp, ties.method = "first") / .N * 10), 1L), 10L), by = .(yq, sz)]
 pb_dat <- tv[!is.na(sz), { m <- mean(turnover, na.rm = TRUE); s <- sd(turnover, na.rm = TRUE) / sqrt(.N)
   .(turn = m, lo = m - 1.96 * s, hi = m + 1.96 * s) }, by = .(sz, dq)]
-fwrite(pa_dat, file.path(IAE_OUT, "held_f06_a.csv")); fwrite(pb_dat, file.path(IAE_OUT, "held_f06_b.csv"))
 pA <- ggplot(pa_dat, aes(ddec, rv)) + geom_line(colour = PAL[["navy"]], linewidth = LW_SERIES) +
   estimates(aes(ymin = lo, ymax = hi)) + scale_x_continuous(breaks = 1:10) +
-  labs(x = "Belief-dispersion decile (within quarter)", y = "Future realized volatility")
+  labs(x = "Belief-dispersion decile (within quarter)", y = "Future realised volatility")
 pb_dat[, sz := factor(sz, levels = c("small","mid","large"), labels = c("Small","Mid","Large"))]
 sz_cols <- c(Small = unname(PAL["gold"]), Mid = unname(PAL["teal"]), Large = unname(PAL["navy"]))
 pB <- ggplot(pb_dat, aes(dq, turn, colour = sz, group = sz)) + geom_line(linewidth = LW_SERIES) +
@@ -213,9 +205,6 @@ m_ev <- feols(lto ~ W_ann + W_post + z_first_ret_disp_ann + z_first_ret_disp_pos
                 z_analyst_disp_ann + z_analyst_disp_post | event + date, dl, cluster = CA)
 ms <- list(m_fr, m_an, m_be, m_hr, m_ev)
 stopifnot(length(unique(vapply(ms, nobs, numeric(1)))) == 1L)
-fwrite(rbindlist(lapply(seq_along(ms), function(k) { ct <- coeftable(ms[[k]])
-  data.table(column = k, term = rownames(ct), b = ct[, 1], se = ct[, 2], t = ct[, 3], p = ct[, 4], N = nobs(ms[[k]])) })),
-  file.path(IAE_OUT, "announcements_held_coefficients.csv"))
 rows <- list(c("z_first_ret_disp", "First-impression dispersion"),
              c("z_first_ret_disp_ann", "First-impression dispersion $\\times$ announcement"),
              c("z_first_ret_disp_post", "First-impression dispersion $\\times$ post window"),

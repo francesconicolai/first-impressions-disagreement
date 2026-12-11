@@ -15,12 +15,11 @@
 #  (05_build_exits_churn.R), >= 3 managers.  Panel E: manager careers.
 #  and summary_stats.R (Panel E).
 #
-#  Output: output/tables/t0_summary.tex, output/v5_main/summary_values.csv
+#  Output: output/tables/t0_summary.tex
 # =============================================================================
 if (!exists("BUILD_DIR")) source("00_setup.R")
 source("00_main_helpers.R")
 setDTthreads(2)
-OUTD <- file.path(PKG_ROOT, "output", paste0("v5_main", OUT_SUFFIX)); dir.create(OUTD, showWarnings = FALSE)
 if (UNIVERSE != "A") stop("tab:summary is the Option A table; see IA tab:summary_held")
 VALS <- list()
 srow <- function(label, x, dg) {
@@ -113,7 +112,6 @@ rE <- c(srow("Funds run per manager", car$n_funds, 1), srow("Career span (years)
         trow("\\quad Solo-managed share of manager-matched fund-quarters", c("", sprintf("%.2f", solo_share), "", "", "", "")))
 cat(sprintf("managers: %s\n", big(uniqueN(mf$manager))))
 
-fwrite(rbindlist(VALS), file.path(OUTD, "summary_values.csv"))
 lines <- c("\\begin{tabular}{lrrrrrr}", "\\toprule", trow("Variable", c("N","Mean","SD","P25","Median","P75")), "\\midrule",
   panel("Panel A: Holdings and beliefs (fund-stock-quarter)"), rA, "\\midrule[\\heavyrulewidth]",
   panel("Panel B: Stock characteristics and risk (stock-quarter)"), rB, "\\midrule[\\heavyrulewidth]",
