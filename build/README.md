@@ -19,7 +19,7 @@ The replication package uses three external data providers:
    - **IBES:** `ibes.statsumu_epsus`, `ibes.actu_epsus`, `ibes.ptgsumu`, `ibes.recdsum`, `ibes.det_epsus`, `ibes.ptgdet`, and `wrdsapps_link_crsp_ibes.ibcrsphist`.
    - **Compustat & CCM:** `comp.funda`, `comp.company`, `comp.sec_shortint` (from 2006), `crsp_a_ccm.ccmxpf_lnkhist`.
 2. **Morningstar Direct** (proprietary, subscription required). A survivorship-bias-free export of the US open-end mutual fund universe saved as `<MF_DATA_ROOT>/morningstar/morningstar_funds.parquet` containing `SecId`, `FundId`, `Name`, `CUSIP`, `Ticker`, `US Category Group`, `Active/Passive Strategy Type`, and `Manager History` (dated tenure spells `"[YYYY-MM-DD -- YYYY-MM-DD] Name; ..."`). Fund-level analyses do not require Morningstar; manager-level analyses (`Sections 4--6`, `tab:carried`, `tab:disagorigin`, `tab:mgrtypes`, `tab:entry_disag`) require it.
-3. **Cookson and Niessner (2020) Social-Media Disagreement** (public academic replication dataset). Used only for the Internet Appendix StockTwits comparison (`tab:socialmedia`), stored at `<MF_DATA_ROOT>/external/cookson/stocktwits_quarterly.parquet`.
+3. **Cookson and Niessner (2020) Social-Media Disagreement** (public academic replication dataset). Used only for the Internet Appendix StockTwits comparison (`tab:socialmedia`), stored at `<MF_DATA_ROOT>/external/cookson/CooksonNiessner_Disagreement.RData`.
 
 Exact file counts, row counts, quarter spans, entity counts, and variable summary statistics for every raw store and built panel are recorded in [DATA_MANIFEST.md](DATA_MANIFEST.md).
 
@@ -29,18 +29,18 @@ Exact file counts, row counts, quarter spans, entity counts, and variable summar
 
 Set these environment variables before running (no personal paths or WRDS usernames are hardcoded; scripts stop with an explicit message if a required variable is unset):
 
-- `MF_DATA_ROOT` *(required)*: Root directory holding raw WRDS/Morningstar folders and receiving `build/`, `manager/`, and `derived/` outputs. Read by `build_io.py`, `download/config.py`, `download/07c_ibes_detail.py`, `v5_iab_benchmark_alpha.py`, `v5_iab_risk_variants.py`, and `../R/00_setup.R`.
-- `WRDS_USER` *(required for WRDS pulls only)*: Your WRDS account username (password via `~/.pgpass` or `%APPDATA%\postgresql\pgpass.conf`). Read by `download/config.py`, `download/07c_ibes_detail.py`, and `x_crspmf_monthdated_pull_2015_2024.py`.
-- `WRDS_STORE` *(required only for `x_crspmf_monthdated.py`)*: Local WRDS parquet archive containing CRSP mutual fund holdings (2009--2014), CRSP daily returns (2009--2024), and S&P 500 membership.
-- `CRSPMF_AGG_DIR` *(optional)*: Output directory for `x_crspmf_monthdated_pull_2015_2024.py` (defaults to `$WRDS_STORE/Fund_Holdings/CRSP_MutualFunds/agg`).
+- `MF_DATA_ROOT` *(required)*: Root directory holding raw WRDS/Morningstar folders and receiving `build/`, `manager/`, and `derived/` outputs. Read by `build_io.py`, `download/config.py`, `download/08_ibes_detail.py`, `v02_benchmark_alpha.py`, `v03_risk_variants.py`, and `../R/00_setup.R`.
+- `WRDS_USER` *(required for WRDS pulls only)*: Your WRDS account username (password via `~/.pgpass` or `%APPDATA%\postgresql\pgpass.conf`). Read by `download/config.py`, `download/08_ibes_detail.py`, and `s05_crspmf_monthdated_pull.py`.
+- `WRDS_STORE` *(required only for `s06_crspmf_monthdated.py`)*: Local WRDS parquet archive containing CRSP mutual fund holdings (2009--2014), CRSP daily returns (2009--2024), and S&P 500 membership.
+- `CRSPMF_AGG_DIR` *(optional)*: Output directory for `s05_crspmf_monthdated_pull.py` (defaults to `$WRDS_STORE/Fund_Holdings/CRSP_MutualFunds/agg`).
 
 Python requirements (Python >= 3.11): `pandas`, `numpy`, `pyarrow`, `sqlalchemy`, `psycopg2` (see `../requirements.txt`).
 
 ---
 
-## 3. Stored Alpha Units and Reporting Calibration
+## 3. Stored Alpha Units
 
-The build layer stores monthly unit-risk-aversion (`gamma = 1`) inversion indexes in alpha columns (`alpha`, `alpha_fac`, `alpha_idio`, and `gp_alpha_panel.alpha`). Standardized regressions are invariant to a common positive scale. Published raw-unit tables apply the shared illustrative calibration `ALPHA_GAMMA` once and the separate annualization factor `ALPHA_ANN = 12` in `../R/00_alpha_calibration.R`. Do not multiply stored parquet columns by either constant. See [../calibration/README.md](../calibration/README.md) for derivation and provenance.
+The build layer stores monthly unit-risk-aversion (`gamma = 1`) inversion indexes in alpha columns (`alpha`, `alpha_fac`, `alpha_idio`, and `gp_alpha_panel.alpha`). Standardized regressions are invariant to a common positive scale. Tables reporting raw perceived-alpha units annualize the stored monthly index by multiplying by `ALPHA_ANN = 12` in the R layer.
 
 ---
 
@@ -52,18 +52,18 @@ Because WRDS requires interactive Duo two-factor authentication, downloads are n
 
 | Script | Pulls |
 |---|---|
-| `download/02_mflinks.py` | MFLINKS (`mflink1`, `mflink2`) |
-| `download/03_crsp_mf.py` | CRSP mutual-fund headers, TNA, returns, and maps |
-| `download/04_crsp_stock.py` | CRSP monthly stock file (`msf`), `stocknames`, `msedelist`, `msi` |
-| `download/05_compustat.py` | Compustat annual fundamentals (`funda`, `company`) |
-| `download/06_ccm_ff.py` | CRSP-Compustat link (`ccmxpf_lnkhist`) and Fama-French factors |
-| `download/07_ibes.py` | IBES summary files (`statsumu_epsus`, `ptgsumu`, `recdsum`, `ibcrsphist`) |
-| `download/07b_ibes_actuals.py` | IBES reported EPS actuals (`actu_epsus`) |
-| `download/07c_short_interest.py` | Compustat short interest (`sec_shortint`, from 2006) |
-| `download/07c_ibes_detail.py` | IBES analyst-level detail files (for `tab:analyst_level`, `tab:analyst_origin`) |
-| `download/08_tr_s12.py` | Thomson-Reuters / LSEG s12 mutual-fund holdings |
+| `download/01_mflinks.py` | MFLINKS (`mflink1`, `mflink2`) |
+| `download/02_crsp_mf.py` | CRSP mutual-fund headers, TNA, returns, and maps |
+| `download/03_crsp_stock.py` | CRSP monthly stock file (`msf`), `stocknames`, `msedelist`, `msi` |
+| `download/04_compustat.py` | Compustat annual fundamentals (`funda`, `company`) |
+| `download/05_ccm_ff.py` | CRSP-Compustat link (`ccmxpf_lnkhist`) and Fama-French factors |
+| `download/06_ibes_summary.py` | IBES summary files (`statsumu_epsus`, `ptgsumu`, `recdsum`, `ibcrsphist`) |
+| `download/07_ibes_actuals.py` | IBES reported EPS actuals (`actu_epsus`) |
+| `download/09_short_interest.py` | Compustat short interest (`sec_shortint`, from 2006) |
+| `download/08_ibes_detail.py` | IBES analyst-level detail files (for `tab:analyst_level`, `tab:analyst_origin`) |
+| `download/10_tr_s12.py` | Thomson-Reuters / LSEG s12 mutual-fund holdings |
 | `download/99_verify.py` | Row-count and integrity checks on downloaded files |
-| `x_crspmf_monthdated_pull_2015_2024.py` | Server-aggregated CRSP MF holdings report months and entries (2015--2024) |
+| `s05_crspmf_monthdated_pull.py` | Server-aggregated CRSP MF holdings report months and entries (2015--2024) |
 | `p03_daily_announcement_windows.py` | Daily CRSP turnover windows (`[-45, +60]` calendar days around IBES announcements) -> `build/daily_ann_windows_long.parquet` |
 
 ### Step 2: Panel Construction (`run_build.py`)
@@ -95,12 +95,12 @@ python run_build.py --force        # rebuild from scratch
 | Core 14 | `m03_manager_fund_quarter.py` | `manager/manager_fund_quarter.parquet` | Named manager-fund-quarter panel (team labels dropped; `mflink2` `fdate` padded +/- 4 quarters) |
 | Core 15 | `p01_stock_turnover.py` | `build/stock_turnover.parquet` | Quarterly share turnover (with Gao-Ritter NASDAQ deflator) and dollar volume |
 | Core 16 | `p02_stock_rvol.py` | `build/stock_rvol.parquet` | Trailing and forward 12-month realized volatility (min 8 monthly returns) |
-| Core 17 | `xb_compustat_panel.py` | `build/comp_chars.parquet` | Book equity and book debt (CCM link, 6-month reporting lag) |
-| Core 18 | `xb_ibes_coverage.py` | `build/ibes_coverage.parquet` | Number of analysts covering each stock-quarter |
-| Core 19 | `xb_short_interest.py` | `build/short_interest.parquet` | Short-interest ratio (`sec_shortint` scaled by CRSP `shrout`, from 2006) |
-| Core 20 | `xb_liquidity.py` | `build/liquidity.parquet` | Quarterly Amihud illiquidity (`illiq`), log dollar volume, return dispersion, and turnover from CRSP `msf` |
-| Month-dated | `x_crspmf_monthdated.py` | `build/crspmf_report_months.parquet`, `crspmf_pair_entries.parquet`, `crsp_monthly_logret.parquet`, `sp500_list.parquet` | Month-dated fund entries (2009--2024), monthly CRSP log returns, and S&P 500 list |
-| Variants | `rb_belief_variants.py`, `v5_iab_benchmark_alpha.py`, `v5_iab_risk_variants.py` | `derived/v5_iab/*` | Alternative factor models (CAPM to 6-factor), own-history risk, and prospectus/category benchmarks (`tab:rb_belief`, `tab:rb_universe`) |
+| Core 17 | `s01_compustat_panel.py` | `build/comp_chars.parquet` | Book equity and book debt (CCM link, 6-month reporting lag) |
+| Core 18 | `s02_ibes_coverage.py` | `build/ibes_coverage.parquet` | Number of analysts covering each stock-quarter |
+| Core 19 | `s03_short_interest.py` | `build/short_interest.parquet` | Short-interest ratio (`sec_shortint` scaled by CRSP `shrout`, from 2006) |
+| Core 20 | `s04_liquidity.py` | `build/liquidity.parquet` | Quarterly Amihud illiquidity (`illiq`), log dollar volume, return dispersion, and turnover from CRSP `msf` |
+| Month-dated | `s06_crspmf_monthdated.py` | `build/crspmf_report_months.parquet`, `crspmf_pair_entries.parquet`, `crsp_monthly_logret.parquet`, `sp500_list.parquet` | Month-dated fund entries (2009--2024), monthly CRSP log returns, and S&P 500 list |
+| Variants | `v01_belief_variants.py`, `v02_benchmark_alpha.py`, `v03_risk_variants.py` | `derived/v5_iab/*` | Alternative factor models (CAPM to 6-factor), own-history risk, and prospectus/category benchmarks (`tab:rb_belief`, `tab:rb_universe`) |
 
 ### Step 3: Verify Built Panels (`verify_build.py`)
 

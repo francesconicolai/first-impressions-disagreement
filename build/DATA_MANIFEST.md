@@ -5,8 +5,8 @@ An external replicator running `download/` + `build/run_build.py` can run `pytho
 and compare row counts, date spans, entity counts, and summary statistics against this manifest.
 
 Note on alpha units: `alpha`, `alpha_fac`, `alpha_idio`, and `gp_alpha_panel.alpha` are stored
-as monthly unit-risk-aversion (`gamma = 1`) intermediate indexes. Published raw-unit tables apply
-the shared calibration (`ALPHA_GAMMA`) and annualization (`ALPHA_ANN = 12`) in `R/00_alpha_calibration.R`.
+as monthly unit-risk-aversion (`gamma = 1`) indexes. Tables reporting raw perceived-alpha units
+annualize the monthly index by multiplying by `ALPHA_ANN = 12` in the R layer.
 
 ## 1. Raw input stores
 
@@ -58,14 +58,14 @@ the shared calibration (`ALPHA_GAMMA`) and annualization (`ALPHA_ANN = 12`) in `
 | `build/stock_turnover.parquet` | `p01_stock_turnover.py` | 1,360,672 | 26.6 | 1980Q1--2024Q4 | permno: 35,390 |
 | `build/stock_rvol.parquet` | `p02_stock_rvol.py` | 1,360,672 | 22.4 | 1980Q1--2024Q4 | permno: 35,390 |
 | `build/daily_ann_windows_long.parquet` | `p03_daily_announcement_windows.py` | 23,525,541 | 303.2 | -- | permno: 7,421 |
-| `build/comp_chars.parquet` | `xb_compustat_panel.py` | 1,020,145 | 8.2 | 1978Q1--2024Q4 | permno: 25,686 |
-| `build/ibes_coverage.parquet` | `xb_ibes_coverage.py` | 762,023 | 1.9 | 1976Q1--2025Q4 | permno: 20,525 |
-| `build/short_interest.parquet` | `xb_short_interest.py` | 415,152 | 4.1 | 2006Q3--2024Q4 | permno: 12,997 |
-| `build/liquidity.parquet` | `xb_liquidity.py` | 1,383,275 | 42.4 | 1978Q1--2024Q4 | permno: 35,958 |
-| `build/crspmf_report_months.parquet` | `x_crspmf_monthdated.py` | 1,366,349 | 3.3 | -- | -- |
-| `build/crspmf_pair_entries.parquet` | `x_crspmf_monthdated.py` | 5,753,890 | 24.1 | -- | -- |
-| `build/crsp_monthly_logret.parquet` | `x_crspmf_monthdated.py` | 1,466,418 | 12.4 | -- | permno: 17,805 |
-| `build/sp500_list.parquet` | `x_crspmf_monthdated.py` | 2,064 | 0.0 | -- | permno: 1,936 |
+| `build/comp_chars.parquet` | `s01_compustat_panel.py` | 1,020,145 | 8.2 | 1978Q1--2024Q4 | permno: 25,686 |
+| `build/ibes_coverage.parquet` | `s02_ibes_coverage.py` | 762,023 | 1.9 | 1976Q1--2025Q4 | permno: 20,525 |
+| `build/short_interest.parquet` | `s03_short_interest.py` | 415,152 | 4.1 | 2006Q3--2024Q4 | permno: 12,997 |
+| `build/liquidity.parquet` | `s04_liquidity.py` | 1,383,275 | 42.4 | 1978Q1--2024Q4 | permno: 35,958 |
+| `build/crspmf_report_months.parquet` | `s06_crspmf_monthdated.py` | 1,366,349 | 3.3 | -- | -- |
+| `build/crspmf_pair_entries.parquet` | `s06_crspmf_monthdated.py` | 5,753,890 | 24.1 | -- | -- |
+| `build/crsp_monthly_logret.parquet` | `s06_crspmf_monthdated.py` | 1,466,418 | 12.4 | -- | permno: 17,805 |
+| `build/sp500_list.parquet` | `s06_crspmf_monthdated.py` | 2,064 | 0.0 | -- | permno: 1,936 |
 
 ## 3. Key variable summary statistics (for build verification)
 

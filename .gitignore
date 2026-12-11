@@ -1,0 +1,39 @@
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# R artifacts and compiled shared objects
+.Rhistory
+.RData
+.Rproj.user/
+*.o
+*.so
+*.dll
+
+# Logs and temporary files
+*.log
+*.err
+.DS_Store
+Thumbs.db
+
+# Proprietary raw data and large intermediate binary outputs
+# (GitHub rejects files > 100 MB; WRDS/Morningstar licenses prohibit redistribution)
+*.parquet
+*.rds
+*.RData
+*.csv.gz
+*.zip
+*.npy
+output/benchmark_disagreement/
+output/disagreement_validation/
+output/history_importance/
+output/matched_summary/
+output/revision_checks/
+output/cache/
+output/v5_*/
+output/tables_held/
+output/figures_held/
+output/*.csv
+output/*.txt

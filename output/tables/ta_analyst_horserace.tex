@@ -1,0 +1,39 @@
+% label: tab:analyst_horserace
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: Price-target dispersion horse race}} \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+First-impression dispersion & 0.254$^{***}$ & 0.216$^{***}$ & 0.237$^{***}$ & 0.138$^{***}$ &  & 0.049$^{***}$ \\
+ & (23.5) & (20.0) & (22.0) & (14.4) &  & (6.1) \\
+First-full-year dispersion &  &  &  &  & 0.130$^{***}$ &  \\
+ &  &  &  &  & (13.8) &  \\
+Initiation earnings-yield dispersion &  & 0.125$^{***}$ &  & 0.089$^{***}$ & 0.090$^{***}$ & 0.002 \\
+ &  & (11.6) &  & (10.0) & (10.0) & (0.3) \\
+Contemporaneous EPS-forecast dispersion &  &  & 0.141$^{***}$ & 0.100$^{***}$ & 0.101$^{***}$ & 0.053$^{***}$ \\
+ &  &  & (20.1) & (16.4) & (16.4) & (10.1) \\
+$|$Recent return$|$ &  &  &  & 0.319$^{***}$ & 0.316$^{***}$ & 0.198$^{***}$ \\
+ &  &  &  & (17.6) & (17.3) & (12.7) \\
+\midrule
+Fixed effects & Quarter & Quarter & Quarter & Quarter & Quarter & Stock, quarter \\
+Within $R^2$ & 0.064 & 0.078 & 0.084 & 0.189 & 0.187 & 0.053 \\
+Observations & 119,855 & 119,855 & 119,855 & 119,855 & 119,855 & 119,855 \\
+\midrule[\heavyrulewidth]
+\multicolumn{7}{l}{\textbf{Panel B: Cross-fitted analyst sensitivity ($\theta_a$) and anchor dispersion}} \\
+ & \multicolumn{3}{c}{Quarter FE} & \multicolumn{3}{c}{Stock and quarter FE} \\
+\midrule
+First-impression dispersion alone & \multicolumn{3}{c}{0.279$^{***}$} & \multicolumn{3}{c}{0.077$^{***}$} \\
+ & \multicolumn{3}{c}{(25.1)} & \multicolumn{3}{c}{(8.6)} \\
+\quad Within $R^2$ & \multicolumn{3}{c}{0.0779} & \multicolumn{3}{c}{0.0039} \\
+Sensitivity dispersion ($\operatorname{SD}(\theta_a)$) alone & \multicolumn{3}{c}{0.112$^{***}$} & \multicolumn{3}{c}{0.063$^{***}$} \\
+ & \multicolumn{3}{c}{(12.1)} & \multicolumn{3}{c}{(10.5)} \\
+\quad Within $R^2$ & \multicolumn{3}{c}{0.0125} & \multicolumn{3}{c}{0.0040} \\
+Anchor dispersion ($\operatorname{SD}(\theta_a z(r))$) alone & \multicolumn{3}{c}{0.287$^{***}$} & \multicolumn{3}{c}{0.104$^{***}$} \\
+ & \multicolumn{3}{c}{(19.7)} & \multicolumn{3}{c}{(11.5)} \\
+\quad Within $R^2$ & \multicolumn{3}{c}{0.0821} & \multicolumn{3}{c}{0.0086} \\
+\addlinespace
+Held-out quintiles Q1 / Q3 / Q5 & \multicolumn{6}{c}{-0.003 \;/\; 0.043$^{***}$ \;/\; 0.106$^{***}$} \\
+Split-half corr($\theta_a$) / corr($\theta_a, \phi_a$) & \multicolumn{6}{c}{0.120 \;/\; -0.007 \; (2,922 analysts)} \\
+Stock-quarter observations & \multicolumn{3}{c}{116,172} & \multicolumn{3}{c}{116,172} \\
+\bottomrule
+\end{tabular}

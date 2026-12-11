@@ -1,0 +1,24 @@
+% label: tab:confirmatory
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{4}{c}{EPS-revision news} & \multicolumn{1}{c}{Return news} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}
+Belief: & Static & Inertia-free & Static & Inertia-free & Static \\
+\midrule
+News & -0.001$^{*}$ & -0.001 &  &  & 0.013$^{***}$ \\
+ & (-1.67) & (-1.20) &  &  & (4.48) \\
+News $\times$ contradicts & 0.002$^{***}$ & 0.003$^{**}$ & 0.000 & -0.001 & 0.004$^{***}$ \\
+ & (3.15) & (2.39) & (0.00) & (-1.18) & (3.19) \\
+Contradicts the first impression & 0.000 & 0.000 & -0.001$^{**}$ & -0.002$^{***}$ & 0.002$^{***}$ \\
+ & (0.21) & (-0.29) & (-2.15) & (-2.96) & (2.98) \\
+Lagged belief & -0.091$^{***}$ & -0.217$^{***}$ & -0.113$^{***}$ & -0.297$^{***}$ & -0.096$^{***}$ \\
+ & (-9.76) & (-16.00) & (-13.16) & (-18.42) & (-8.15) \\
+Log size & -0.002$^{***}$ & -0.005$^{***}$ &  &  & -0.003$^{***}$ \\
+ & (-2.91) & (-4.05) &  &  & (-4.84) \\
+Log idiosyncratic variance & 0.014$^{***}$ & 0.041$^{***}$ &  &  & 0.012$^{***}$ \\
+ & (5.86) & (8.98) &  &  & (6.24) \\
+\midrule
+Fixed effects & \tcell{Manager,\\quarter} & \tcell{Manager,\\quarter} & \tcell{Stock $\times$ quarter,\\manager} & \tcell{Stock $\times$ quarter,\\manager} & \tcell{Manager,\\quarter} \\
+Observations & 4,179,747 & 4,179,747 & 4,179,747 & 4,179,747 & 5,680,801 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,40 @@
+% label: tab:gains_risk
+\begin{tabular}{lccccc}
+\toprule
+\multicolumn{6}{l}{\textbf{Panel A: Belief dispersion (design of Table~\ref{tab:disagorigin})}} \\
+ & (1) & (2) & (3) & (4) &  \\
+Gain measure & \multicolumn{2}{c}{Since the manager's first purchase} & \multicolumn{2}{c}{On the current position} &  \\
+Fixed effects & Quarter & Stock, quarter & Quarter & Stock, quarter &  \\
+\midrule
+First-impression dispersion & 0.421$^{***}$ & 0.163$^{***}$ & 0.461$^{***}$ & 0.230$^{***}$ &  \\
+ & (38.02) & (15.88) & (34.36) & (16.83) &  \\
+Gain dispersion & -0.112$^{***}$ & -0.008 & -0.003 & 0.056$^{***}$ &  \\
+ & (-11.15) & (-0.97) & (-0.24) & (6.30) &  \\
+Observations & 285,132 & 285,132 & 204,921 & 204,921 &  \\
+\midrule[\heavyrulewidth]
+\multicolumn{6}{l}{\textbf{Panel B: Offsetting churn (design of Table~\ref{tab:offsetting}, column~1)}} \\
+ & (1) & (2) & (3) & (4) & (5) \\
+Volatility controls & Yes & No & Yes & Yes & Yes \\
+Gain dispersion & No & No & No & Yes & Yes \\
+Fixed effects & Quarter & Stock, quarter & Stock, quarter & Quarter & Stock, quarter \\
+\midrule
+First-impression dispersion & -0.002 & 0.004 & -0.016$^{***}$ & 0.007$^{*}$ & 0.002 \\
+ & (-0.58) & (1.00) & (-4.22) & (1.66) & (0.48) \\
+Belief dispersion (separate regression) & 0.000 & 0.041$^{***}$ & 0.015$^{***}$ &  &  \\
+ & (-0.06) & (11.38) & (4.07) &  &  \\
+Gain dispersion &  &  &  & -0.021$^{***}$ & -0.046$^{***}$ \\
+ &  &  &  & (-4.84) & (-9.63) \\
+Observations & 247,131 & 247,131 & 247,131 & 245,742 & 245,742 \\
+\midrule[\heavyrulewidth]
+\multicolumn{6}{l}{\textbf{Panel C: Turnover around earnings announcements (design of Table~\ref{tab:announcements}, column~1)}} \\
+ & (1) & (2) & (3) &  &  \\
+Controls $\times$ window & Yes & Yes & Yes &  &  \\
+Stock $\times$ window fixed effects & No & Yes & Yes &  &  \\
+\midrule
+First-impression dispersion $\times$ announcement window & 0.022$^{***}$ & 0.018$^{***}$ & 0.015$^{***}$ &  &  \\
+ & (6.89) & (6.74) & (5.44) &  &  \\
+Gain dispersion $\times$ announcement window &  &  & 0.006$^{**}$ &  &  \\
+ &  &  & (2.24) &  &  \\
+Observations & 13,015,349 & 13,015,349 & 12,962,744 &  &  \\
+\bottomrule
+\end{tabular}

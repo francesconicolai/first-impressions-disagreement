@@ -2,7 +2,7 @@
 
 Runs every panel-construction script in topological order, skipping stages whose
 output files already exist unless --force is passed. WRDS downloads in download/
-and x_crspmf_monthdated_pull_2015_2024.py are never run automatically because
+and s05_crspmf_monthdated_pull.py are never run automatically because
 WRDS requires interactive Duo authentication.
 
 Usage:
@@ -15,7 +15,7 @@ Usage:
 Environment variables:
     MF_DATA_ROOT  Root directory containing raw WRDS/Morningstar folders and
                   receiving build/ and manager/ outputs.
-    WRDS_STORE    Optional local WRDS parquet store for x_crspmf_monthdated.py.
+    WRDS_STORE    Optional local WRDS parquet store for s06_crspmf_monthdated.py.
 
 Francesco Nicolai & Simona Risteska
 """
@@ -54,17 +54,17 @@ STAGES = [
     # 6. Market outcomes and stock characteristics (p03_daily_announcement_windows.py queries WRDS directly; run manually)
     ("p01_stock_turnover.py",         ["build/stock_turnover.parquet"], "core"),
     ("p02_stock_rvol.py",             ["build/stock_rvol.parquet"], "core"),
-    ("xb_compustat_panel.py",         ["build/comp_chars.parquet"], "core"),
-    ("xb_ibes_coverage.py",           ["build/ibes_coverage.parquet"], "core"),
-    ("xb_short_interest.py",          ["build/short_interest.parquet"], "core"),
-    ("xb_liquidity.py",               ["build/liquidity.parquet"], "core"),
+    ("s01_compustat_panel.py",         ["build/comp_chars.parquet"], "core"),
+    ("s02_ibes_coverage.py",           ["build/ibes_coverage.parquet"], "core"),
+    ("s03_short_interest.py",          ["build/short_interest.parquet"], "core"),
+    ("s04_liquidity.py",               ["build/liquidity.parquet"], "core"),
     # 7. Month-dated CRSP MF entries (requires WRDS_STORE + 2015-2024 pull)
-    ("x_crspmf_monthdated.py",        ["build/crspmf_report_months.parquet", "build/crspmf_pair_entries.parquet",
+    ("s06_crspmf_monthdated.py",        ["build/crspmf_report_months.parquet", "build/crspmf_pair_entries.parquet",
                                        "build/crsp_monthly_logret.parquet", "build/sp500_list.parquet"], "monthdated"),
     # 8. Optional robustness variants (memory-intensive; run one at a time)
-    ("rb_belief_variants.py",         ["build/alpha_panel.parquet"], "variants"),
-    ("v5_iab_benchmark_alpha.py",     ["derived/v5_iab/benchmark_alpha_A.parquet"], "variants"),
-    ("v5_iab_risk_variants.py",       ["derived/v5_iab/risk_variants_A.parquet"], "variants"),
+    ("v01_belief_variants.py",         ["build/alpha_panel.parquet"], "variants"),
+    ("v02_benchmark_alpha.py",     ["derived/v5_iab/benchmark_alpha_A.parquet"], "variants"),
+    ("v03_risk_variants.py",       ["derived/v5_iab/risk_variants_A.parquet"], "variants"),
 ]
 
 
@@ -76,7 +76,7 @@ def main():
     ap = argparse.ArgumentParser(description="Run the MF Learning Python build pipeline.")
     ap.add_argument("--dry-run", action="store_true", help="Print plan without executing.")
     ap.add_argument("--force", action="store_true", help="Rebuild even if outputs exist.")
-    ap.add_argument("--include-monthdated", action="store_true", help="Include x_crspmf_monthdated.py.")
+    ap.add_argument("--include-monthdated", action="store_true", help="Include s06_crspmf_monthdated.py.")
     ap.add_argument("--include-variants", action="store_true", help="Include robustness variant builders.")
     ap.add_argument("--all", action="store_true", help="Include core, monthdated, and variant stages.")
     ap.add_argument("--stage", type=str, default=None, help="Run a single named script.")

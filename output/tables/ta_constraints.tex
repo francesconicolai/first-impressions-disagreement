@@ -1,0 +1,54 @@
+% label: tab:constraints
+\begin{tabular}{lcc}
+\toprule
+& Held + zeros & Held only \\
+\midrule
+\multicolumn{3}{l}{\textbf{Panel A: Fund-weight caps (drop held positions at or above the cap)}} \\
+None & 0.019$^{***}$ & 0.010$^{***}$ \\
+ & (8.0) & (3.8) \\
+5\% (Investment Company Act issuer limit) & 0.020$^{***}$ & 0.012$^{***}$ \\
+ & (8.5) & (4.7) \\
+25\% (RIC single-issuer limit) & 0.019$^{***}$ & 0.010$^{***}$ \\
+ & (8.0) & (3.8) \\
+\midrule[\heavyrulewidth]
+\multicolumn{3}{l}{\textbf{Panel B: Ownership caps (share of shares outstanding), held only}} \\
+Drop ownership $\geq 5\%$ &  & 0.010$^{***}$ \\
+ &  & (3.8) \\
+\midrule[\heavyrulewidth]
+\multicolumn{3}{l}{\textbf{Panel C: Within-fund rank trims, held only}} \\
+Drop each fund-quarter's largest position &  & 0.011$^{***}$ \\
+ &  & (3.9) \\
+\midrule[\heavyrulewidth]
+\multicolumn{3}{l}{\textbf{Panel D: Fund-quarter tightness (largest held weight), held + zeros}} \\
+Loosest tercile (largest weight $< 3.3\%$) & 0.024$^{***}$ &  \\
+ & (9.3) &  \\
+Middle tercile & 0.022$^{***}$ &  \\
+ & (6.9) &  \\
+Tightest tercile (largest weight $> 5.3\%$) & 0.011$^{***}$ &  \\
+ & (3.4) &  \\
+Fund-quarters with no position $\geq 5\%$ & 0.027$^{***}$ &  \\
+ & (8.1) &  \\
+Fund-quarters with some position $\geq 5\%$ & 0.012$^{***}$ &  \\
+ & (4.3) &  \\
+\midrule[\heavyrulewidth]
+\multicolumn{3}{l}{\textbf{Panel E: Fixed effects and active share}} \\
+Stock $\times$ quarter + fund $\times$ quarter fixed effects & 0.009$^{***}$ & 0.005$^{***}$ \\
+ & (5.4) & (3.6) \\
+Active-share tercile: closet indexers & 0.007$^{***}$ &  \\
+ & (6.0) &  \\
+Active-share tercile: middle & -0.001 &  \\
+ & (-0.4) &  \\
+Active-share tercile: most active & 0.011$^{***}$ &  \\
+ & (6.2) &  \\
+\midrule[\heavyrulewidth]
+\multicolumn{3}{l}{\textbf{Panel F: Two books of the same manager, proxy $\times$ first-impression return, held only}} \\
+Active share & & 0.012 \\
+ & & (1.27) \\
+Largest weight & & 0.011 \\
+ & & (1.42) \\
+Log number of holdings & & -0.020$^{*}$ \\
+ & & (-1.73) \\
+\midrule
+Observations (no screen) & 56,725,967 & 29,517,598 \\
+\bottomrule
+\end{tabular}

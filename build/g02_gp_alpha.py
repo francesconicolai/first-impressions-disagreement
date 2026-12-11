@@ -1,8 +1,6 @@
 """Storage convention: alpha columns are monthly gamma=1 indexes.
-Published raw perceived alphas apply the shared calibration in R/00_alpha_calibration.R
-once, separately from annualization. Standardized calculations use these indexes
-and are invariant to the common calibration. Diagnostic moments below describe
-the stored intermediate index, not calibrated expected-return forecasts.
+Tables reporting raw perceived-alpha units annualize them by multiplying by 12
+in the R layer; standardized calculations are scale-invariant.
 
 Structural step 2: inertia-free implied alphas via GP x Best-Ideas.
 
