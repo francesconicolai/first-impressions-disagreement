@@ -5,7 +5,6 @@ Replication package for the main text and Internet Appendix.
 **Authors:** Francesco Nicolai and Simona Risteska
 
 ---
-
 ## 1. Quick Start
 
 All scripts read paths and credentials from environment variables (no local paths or usernames are hardcoded):
